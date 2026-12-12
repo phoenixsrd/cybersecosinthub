@@ -3,9 +3,7 @@
  * Security improvements:
  *  - Strict input sanitization (DOMPurify-free, textContent-based)
  *  - XSS prevention in all DOM insertions
- *  - CSRF token generation for forms
- *  - Honeypot bot detection
- *  - Rate limiting on form submissions
+ *  - Formulário de contato é demonstração (sem backend): nada é enviado
  *  - Cleanup of intervals/animations (CVE: memory leak DoS)
  *  - No innerHTML with user-controlled data
  *  - Console easter egg removed (self-XSS prevention)
@@ -37,21 +35,7 @@ function isValidEmail(email) {
     return /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/.test(email);
 }
 
-/**
- * Generate a cryptographically random CSRF token
- */
-function generateCSRFToken() {
-    const array = new Uint8Array(32);
-    if (window.crypto && window.crypto.getRandomValues) {
-        window.crypto.getRandomValues(array);
-    } else {
-        // Fallback for older browsers
-        for (let i = 0; i < 32; i++) {
-            array[i] = Math.floor(Math.random() * 256);
-        }
-    }
-    return Array.from(array, b => b.toString(16).padStart(2, '0')).join('');
-}
+
 
 /**
  * Safe DOM text setter — prevents XSS via textContent
@@ -148,18 +132,9 @@ document.addEventListener('DOMContentLoaded', function () {
     initContactForm();
     initBackToTop();
     initScrollReveal();
-    initCSRFToken();
 });
 
-// ═══════════════════════════════════════════════
-// CSRF TOKEN INIT
-// ═══════════════════════════════════════════════
-function initCSRFToken() {
-    const csrfField = document.getElementById('csrfToken');
-    if (csrfField) {
-        csrfField.value = generateCSRFToken();
-    }
-}
+
 
 // ═══════════════════════════════════════════════
 // MATRIX RAIN
@@ -167,6 +142,7 @@ function initCSRFToken() {
 function initMatrix() {
     const canvas = document.getElementById('matrixCanvas');
     if (!canvas) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = canvas.getContext('2d');
     let animationId = null;
@@ -503,33 +479,16 @@ function isValidStorageKey(key) {
 }
 
 // ═══════════════════════════════════════════════
-// CONTACT FORM (hardened)
+// CONTACT FORM (demonstração, sem backend)
 // ═══════════════════════════════════════════════
 function initContactForm() {
     const form = document.getElementById('contactForm');
     if (!form) return;
 
-    let lastSubmitTime = 0;
-    const RATE_LIMIT_MS = 5000; // 5 second rate limit
-
+    // Demonstração sem backend: a validação abaixo é só UX no cliente,
+    // não é proteção de segurança (não há servidor recebendo nada).
     form.addEventListener('submit', (e) => {
         e.preventDefault();
-
-        // Rate limiting
-        const now = Date.now();
-        if (now - lastSubmitTime < RATE_LIMIT_MS) {
-            showNotification('Aguarde antes de enviar novamente.', 'error');
-            return;
-        }
-
-        // Honeypot check (bot detection)
-        const honeypot = form.querySelector('#website');
-        if (honeypot && honeypot.value) {
-            // Silently reject bots
-            showNotification('Mensagem enviada com sucesso!', 'success');
-            form.reset();
-            return;
-        }
 
         const btn = form.querySelector('.btn-submit');
         const btnText = btn.querySelector('.btn-text');
@@ -572,32 +531,19 @@ function initContactForm() {
             return;
         }
 
-        // Verify CSRF token exists
-        const csrfField = document.getElementById('csrfToken');
-        if (!csrfField || !csrfField.value) {
-            showNotification('Erro de segurança. Recarregue a página.', 'error');
-            return;
-        }
-
-        lastSubmitTime = now;
-
         // UI feedback
         btn.disabled = true;
         btnText.style.display = 'none';
         btnLoading.style.display = 'inline';
 
-        // Simulate submission (static site — replace with real endpoint)
+        // Simulação local rotulada como demonstração: nenhum dado sai do navegador.
         setTimeout(() => {
             btn.disabled = false;
             btnText.style.display = 'inline';
             btnLoading.style.display = 'none';
-            form.reset();
+            showNotification('Demonstração: nenhum dado foi enviado ou armazenado. Para contato real, use o GitHub.', 'success');
+        }, 600);
 
-            // Regenerate CSRF token after submission
-            initCSRFToken();
-
-            showNotification('Mensagem criptografada e enviada com sucesso!', 'success');
-        }, 2000);
     });
 }
 

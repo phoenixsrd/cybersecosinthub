@@ -9,41 +9,20 @@
     <meta name="author" content="CyberSec OSINT Hub">
     <meta name="robots" content="index, follow">
 
-    <!-- ═══════════════════════════════════════════════════════════════
-         SECURITY HEADERS (hardened CSP — no unsafe-inline on scripts)
-         CVE-2019-13345, CVE-2020-26893, CVE-2021-42762 mitigated
-         ═══════════════════════════════════════════════════════════════ -->
-    <meta http-equiv="Content-Security-Policy" content="
-        default-src 'self';
-        script-src 'self' 'nonce-{{NONCE}}';
-        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-        font-src 'self' https://fonts.gstatic.com;
-        img-src 'self' data: https:;
-        connect-src 'self';
-        frame-ancestors 'none';
-        base-uri 'self';
-        form-action 'self';
-        object-src 'none';
-        upgrade-insecure-requests;
-        block-all-mixed-content;
-    ">
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta http-equiv="X-Frame-Options" content="DENY">
-    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()">
-    <!-- CVE-2020-8277: DNS rebinding protection -->
-    <meta http-equiv="X-DNS-Prefetch-Control" content="off">
+    <!-- CSP via meta: só diretivas que o navegador aplica de fato neste formato.
+         frame-ancestors/report-* só funcionam em header HTTP (ver vercel.json). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
 
     <!-- Open Graph -->
     <meta property="og:title" content="CyberSec & OSINT Hub">
     <meta property="og:description" content="Portal completo sobre Cybersegurança e OSINT">
     <meta property="og:type" content="website">
 
-    <!-- Fonts with SRI hashes (CVE-2019-13345 mitigation) -->
+    <!-- Fontes do Google Fonts (CSS dinâmico por navegador: sem SRI) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" crossorigin="anonymous"
-          integrity="sha384-n7PQIhBKtFXaGHZ3wmF/dM28P4gvatPbbOu0TY2bdsGBkU2A8L9IQPWBJae0b5mM">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" crossorigin="anonymous">
 
     <link rel="stylesheet" href="style.css">
 
@@ -701,20 +680,20 @@
 
             <!-- ═══ CVE PROTECTIONS PANEL ═══ -->
             <div class="cve-protections card" style="margin-top: 2rem; border-color: var(--accent-dim);">
-                <h3 style="font-family: var(--font-display); color: var(--accent); margin-bottom: 1rem;">🛡️ CVE Mitigations Ativas</h3>
+                <h3 style="font-family: var(--font-display); color: var(--accent); margin-bottom: 1rem;">🛡️ Medidas de hardening (headers valem no deploy)</h3>
                 <div class="cve-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
                     <div class="cve-item">
                         <span class="tag" style="background: rgba(0,255,65,0.15);">CSP</span>
                         <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
                             <strong>XSS (CVE-2019-11730, CVE-2020-15654)</strong><br>
-                            Content-Security-Policy com nonces, object-src 'none', frame-ancestors 'none'
+                            Content-Security-Policy sem scripts inline (script-src 'self'), object-src 'none'; frame-ancestors via header no deploy
                         </p>
                     </div>
                     <div class="cve-item">
                         <span class="tag" style="background: rgba(0,212,255,0.15);">HSTS</span>
                         <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
                             <strong>SSL Stripping (CVE-2011-3389)</strong><br>
-                            Strict-Transport-Security com preload, max-age=1 ano
+                            Strict-Transport-Security com preload, max-age=2 anos (header no deploy)
                         </p>
                     </div>
                     <div class="cve-item">
@@ -725,10 +704,10 @@
                         </p>
                     </div>
                     <div class="cve-item">
-                        <span class="tag" style="background: rgba(255,204,0,0.15);">SRI</span>
+                        <span class="tag" style="background: rgba(255,204,0,0.15);">Recursos externos</span>
                         <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
-                            <strong>Supply Chain (CVE-2019-13345)</strong><br>
-                            Subresource Integrity para recursos externos
+                            <strong>Supply chain</strong><br>
+                            Só Google Fonts como recurso externo, limitado pela CSP (sem SRI: o CSS de fontes é dinâmico)
                         </p>
                     </div>
                     <div class="cve-item">
@@ -742,7 +721,7 @@
                         <span class="tag" style="background: rgba(255,51,51,0.15);">Input Sanitization</span>
                         <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
                             <strong>DOM XSS (CVE-2021-21220)</strong><br>
-                            Sanitização via textContent + validação server-side pattern
+                            Inserção via textContent; validação do formulário é só no cliente (UX), sem backend
                         </p>
                     </div>
                 </div>
@@ -875,27 +854,14 @@
                     <h3>📡 Conecte-se</h3>
                     <p>Entre em contato para colaborações, consultorias ou troca de conhecimento sobre cybersecurity.</p>
                     <div class="contact-links">
-                        <a href="#" class="contact-link" target="_blank" rel="noopener noreferrer">
+                        <a href="https://github.com/phoenixsrd" class="contact-link" target="_blank" rel="noopener noreferrer">
                             <span class="link-icon" aria-hidden="true">🐙</span> GitHub
-                        </a>
-                        <a href="#" class="contact-link" target="_blank" rel="noopener noreferrer">
-                            <span class="link-icon" aria-hidden="true">🐦</span> Twitter/X
-                        </a>
-                        <a href="#" class="contact-link" target="_blank" rel="noopener noreferrer">
-                            <span class="link-icon" aria-hidden="true">💬</span> Discord
-                        </a>
-                        <a href="#" class="contact-link" target="_blank" rel="noopener noreferrer">
-                            <span class="link-icon" aria-hidden="true">📧</span> Email
-                        </a>
-                        <a href="#" class="contact-link" target="_blank" rel="noopener noreferrer">
-                            <span class="link-icon" aria-hidden="true">🔗</span> LinkedIn
                         </a>
                     </div>
                 </div>
 
                 <div class="contact-form-wrapper card">
-                    <!-- CSRF token generated client-side for static sites -->
-                    <input type="hidden" id="csrfToken" value="">
+                    <p class="form-demo-notice" role="note">⚠️ <strong>Formulário de demonstração:</strong> este site é estático e não tem backend. Nada do que você digitar aqui é enviado, armazenado ou criptografado — o botão apenas simula o envio na sua tela. Para contato real, use o GitHub acima.</p>
                     <form id="contactForm" class="contact-form" autocomplete="off" novalidate>
                         <div class="form-group">
                             <label for="name">Identificador</label>
@@ -922,15 +888,10 @@
                             <textarea id="message" name="message" required rows="5" maxlength="2000" placeholder="Descreva sua mensagem..."
                                       pattern="[A-Za-z0-9\s\.\,\!\?\-\(\)@#\$%\^&amp;\*\+\=\[\]\{\}\|\\\:\;\'&quot;&lt;&gt;/~`]{2,2000}"></textarea>
                         </div>
-                        <!-- Honeypot field for bot detection -->
-                        <div style="position: absolute; left: -9999px; opacity: 0; height: 0;" aria-hidden="true">
-                            <label for="website">Website</label>
-                            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
-                        </div>
                         <button type="submit" class="btn-submit">
-                            <span class="btn-text">[ ENVIAR TRANSMISSÃO ]</span>
+                            <span class="btn-text">[ SIMULAR ENVIO — DEMONSTRAÇÃO ]</span>
                             <span class="btn-loading" style="display:none;">
-                                <span class="spinner"></span> Criptografando...
+                                <span class="spinner"></span> Simulando (nada é enviado)...
                             </span>
                         </button>
                     </form>
